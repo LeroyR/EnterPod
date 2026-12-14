@@ -51,16 +51,17 @@ def run_with_spinner(label, cmd_args, verbose=False):
             idx = (idx + 1) % len(spin_chars)
             time.sleep(0.1)
 
-        # Drain anything written between the last poll and child exit.
-        for line in iter(log_file.readline, ''):
-            tail.append(line)
+        # Read all remaining output after process exits
+        log_file.flush()
+        log_file.seek(0)
+        all_lines = log_file.readlines()
 
         if process.returncode == 0:
             print(f"  ✓ {label} — done." + " " * 30)
         else:
             print(f"  ✗ {label} — failed!" + " " * 30)
             print("\nLast 20 lines of output:")
-            print("".join(tail))
+            print("".join(all_lines[-20:]))
             sys.exit(1)
 
 
